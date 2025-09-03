@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Simulador de Uniforme Audaz</title>
+  <style>
+    /* --- ESTILOS GERAIS --- */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f2f5;
+      padding: 20px;
+      color: #333;
+    }
+
+    /* --- CONTAINER PARA O LAYOUT --- */
+    .main-content {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    /* --- ESTILOS DO SIMULADOR --- */
+    .simulador-container {
+      position: relative;
+      width: 500px;
+      aspect-ratio: 1 / 1;
+      
+      -webkit-mask-image: url('mockup.png');
+      mask-image: url('mockup.png');
+      -webkit-mask-size: contain; mask-size: contain;
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-position: center; mask-position: center;
+    }
+
+    /* --- CAMADAS DE COR --- */
+    #camada-cor-base, #camada-cor-detalhe, #camada-cor-manga {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+    }
+    #camada-cor-base { background-color: red; }
+    #camada-cor-detalhe {
+      background-color: white;
+      -webkit-mask-image: url('detalhe.png'); mask-image: url('detalhe.png');
+      -webkit-mask-size: contain; mask-size: contain;
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-position: center; mask-position: center;
+    }
+    #camada-cor-manga {
+      background-color: blue;
+      -webkit-mask-image: url('manga.png'); mask-image: url('manga.png');
+      -webkit-mask-size: contain; mask-size: contain;
+      -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+      -webkit-mask-position: center; mask-position: center;
+    }
+
+    /* --- CAMADAS DE TEXTURA/SOMBRA --- */
+    .camisa-mockup, .detalhe-mockup, .manga-mockup {
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    /* --- TEXTO PERSONALIZADO --- */
+    .texto-personalizado {
+      position: absolute;
+      top: 25%; left: 81%;
+      transform: translate(-50%, -50%);
+      width: 45%;
+      /* A cor da fonte agora é controlada pelo JavaScript */
+      font-weight: bold; pointer-events: none;
+      text-shadow: 0px 0px 8px rgba(0,0,0,0.5);
+      font-family: 'Arial Black', sans-serif;
+    }
+    #texto-nome {
+      font-size: 22px; margin-bottom: 5px;
+      letter-spacing: 1px;
+    }
+    #texto-numero {
+      font-size: 70px; line-height: 1;
+    }
+    
+    /* --- CONTROLES (PAINEL DA DIREITA) --- */
+    .controles {
+        width: 500px; 
+        text-align: left;
+       max-height: 500px; /* Define uma altura máxima (igual à altura da imagem) */
+       overflow-y: auto;  /* Adiciona a barra de rolagem vertical SE o conteúdo ultrapassar a altura */
+    }
+    .controles h3 {
+        margin-top: 20px;
+        margin-bottom: 10px;
+    }
+    .colors { 
+      margin: 0;
+      max-width: 500px;
+      display: flex; flex-wrap: wrap;
+      justify-content: flex-start;
+    }
+    .color-btn {
+      flex-shrink: 0; width: 40px; height: 60px;
+      border-radius: 40px; border: 1px solid #ccc;
+      cursor: pointer; margin: 4px;
+      transition: transform 0.2s;
+    }
+    .color-btn:hover { transform: scale(1.15); }
+    input {
+      padding: 10px; margin: 5px 0; border: 1px solid #ccc;
+      border-radius: 5px; width: 100%; box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+
+  <h2 style="text-align: center; width: 100%;">Simulador de Uniforme</h2>
+
+  <div class="main-content">
+
+    <div class="simulador-container">
+      <div id="camada-cor-base"></div>
+      <div id="camada-cor-detalhe"></div>
+      <div id="camada-cor-manga"></div>
+      <img src="mockup.png" alt="Textura da camisa base" class="camisa-mockup">
+      <img src="detalhe.png" alt="Textura do detalhe" class="detalhe-mockup">
+      <img src="manga.png" alt="Textura da manga" class="manga-mockup">
+      <div class="texto-personalizado">
+        <div id="texto-nome">NOME</div>
+      </div>
+    </div>
+
+    <div class="controles">
+      <h3>Cor da Camisa</h3>
+      <div id="palette-base" class="colors"></div>
+      
+      <h3>Cor do Detalhe</h3>
+      <div id="palette-detalhe" class="colors"></div>
+      
+      <h3>Cor da Manga</h3>
+      <div id="palette-manga" class="colors"></div>
+
+      <h3>Cor da Fonte</h3>
+      <div id="palette-fonte" class="colors"></div>
+      
+      <h3>Personalização</h3>
+      <input type="text" placeholder="Seu Nome" oninput="setNome(this.value)">
+      <input type="number" placeholder="Número" oninput="setNumero(this.value)">
+    </div>
+
+  </div>
+
+  <script>
+    const paletaDeCores = [
+      { hex: '#FFFFFF', nome: 'Branco' }, { hex: '#000000', nome: 'Preto' }, { hex: '#E0E0E0', nome: 'Cinza Claro' }, { hex: '#555555', nome: 'Cinza Chumbo' }, { hex: '#222222', nome: 'Preto Fosco' },
+      { hex: '#F5F5DC', nome: 'Bege' }, { hex: '#D2B48C', nome: 'Areia' }, { hex: '#B8860B', nome: 'Ouro Velho' }, { hex: '#DAA520', nome: 'Dourado' }, { hex: '#ADD8E6', nome: 'Azul Bebê' },
+      { hex: '#00FFFF', nome: 'Ciano' }, { hex: '#00BFFF', nome: 'Azul Céu' }, { hex: '#0000FF', nome: 'Azul Royal' }, { hex: '#00008B', nome: 'Azul Marinho' }, { hex: '#191970', nome: 'Azul Meia-Noite' },
+      { hex: '#2C3E50', nome: 'Azul Petróleo' }, { hex: '#FF8C00', nome: 'Laranja' }, { hex: '#FF0000', nome: 'Vermelho' }, { hex: '#B22222', nome: 'Vermelho Fogo' }, { hex: '#800000', nome: 'Bordô' },
+      { hex: '#FF1493', nome: 'Rosa Shock' }, { hex: '#8B004B', nome: 'Vinho' }, { hex: '#E6E6FA', nome: 'Lavanda' }, { hex: '#9400D3', nome: 'Violeta' }, { hex: '#4B0082', nome: 'Índigo' },
+      { hex: '#FFFF00', nome: 'Amarelo' }, { hex: '#FFC300', nome: 'Âmbar' }, { hex: '#98FB98', nome: 'Verde Menta' }, { hex: '#00FF00', nome: 'Verde Limão' }, { hex: '#006400', nome: 'Verde Musgo' },
+      { hex: '#004225', nome: 'Verde Floresta' }
+    ];
+
+    function gerarPaleta(containerId, funcaoCallback) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = '';
+      paletaDeCores.forEach(cor => {
+        const colorBtn = document.createElement('span');
+        colorBtn.className = 'color-btn';
+        colorBtn.style.backgroundColor = cor;
+        if (cor.toUpperCase() === '#FFFFFF' || cor.toUpperCase() === '#E6E6FA' || cor.toUpperCase() === '#F5F5DC') {
+          colorBtn.style.border = '1px solid #BDBDBD';
+        }
+        colorBtn.onclick = () => window[funcaoCallback](cor);
+        container.appendChild(colorBtn);
+      });
+    }
+
+    function setCorBase(colorName) {
+      document.getElementById('camada-cor-base').style.backgroundColor = colorName;
+    }
+    function setCorDetalhe(colorName) {
+      document.getElementById('camada-cor-detalhe').style.backgroundColor = colorName;
+    }
+    function setCorManga(colorName) {
+      document.getElementById('camada-cor-manga').style.backgroundColor = colorName;
+    }
+
+    // NOVA FUNÇÃO PARA A COR DA FONTE
+    function setCorFonte(colorName) {
+      const textoContainer = document.querySelector('.texto-personalizado');
+      if (textoContainer) {
+        textoContainer.style.color = colorName;
+      }
+    }
+
+    function setNome(valor) { 
+      const el = document.getElementById("texto-nome");
+      if(el) el.textContent = valor.toUpperCase() || "NOME"; 
+    }
+    function setNumero(valor) { 
+      const el = document.getElementById("texto-numero");
+      if(el) el.textContent = valor || "10"; 
+    }
+
+    window.onload = function() {
+      // Gera todas as 4 paletas de cores
+      gerarPaleta('palette-base', 'setCorBase');
+      gerarPaleta('palette-detalhe', 'setCorDetalhe');
+      gerarPaleta('palette-manga', 'setCorManga');
+      gerarPaleta('palette-fonte', 'setCorFonte'); // Adiciona a paleta de cores da fonte
+
+      // Define os valores iniciais
+      setCorBase('#FFFFFF');
+      setCorDetalhe('#E0E0E0');
+      setCorManga('#FF0000');
+      setCorFonte('#FF0000'); // Define a cor inicial da fonte
+      setNome('NOME');
+      setNumero('10');
+    };
+  </script>
+
+</body>
+</html>
